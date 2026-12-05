@@ -5,7 +5,7 @@ on:
   workflow_dispatch:
     inputs:
       server_url:
-        description: "Deployed app URL (https://…). Leave blank to use the CAPACITOR_SERVER_URL repository variable."
+        description: "Deployed app URL. Leave blank to use repository variable."
         required: false
         type: string
   push:
@@ -48,14 +48,25 @@ jobs:
         with:
           packages: platform-tools
 
-      - name: Install Android SDK packages
+      - name: Install Android SDK 37
         run: |
-          sdkmanager "platforms;android-37" "build-tools;36.0.0" "platform-tools"
+          sdkmanager --list --channel=3 | tee /tmp/sdk-packages.txt
+
+          if ! grep -qE 'platforms;android-37([[:space:]]|$)' /tmp/sdk-packages.txt; then
+            echo "::error::Android SDK Platform 37 is not available in the Google SDK repositories."
+            echo "Check the Android SDK release channel or use a published SDK platform."
+            exit 1
+          fi
+
+          sdkmanager --channel=3 --install \
+            "platforms;android-37" \
+            "build-tools;36.0.0" \
+            "platform-tools"
 
       - name: Check app URL
         run: |
           if [ -z "$SERVER_URL" ]; then
-            echo "::error::Set the CAPACITOR_SERVER_URL repository variable (or pass server_url) to the deployed https:// app URL."
+            echo "::error::Set CAPACITOR_SERVER_URL repository variable."
             exit 1
           fi
           echo "Android shell will load: $SERVER_URL"
@@ -84,7 +95,6 @@ jobs:
           mkdir -p dist
           cp android/app/build/outputs/apk/debug/app-debug.apk \
             "dist/imanuel-canteen-${GITHUB_REF_NAME//\//-}.apk"
-          ls -lh dist
 
       - name: Upload APK artifact
         uses: actions/upload-artifact@v4
@@ -92,10 +102,3 @@ jobs:
           name: imanuel-canteen-apk
           path: dist/*.apk
           if-no-files-found: error
-
-      - name: Attach APK to GitHub release
-        if: startsWith(github.ref, 'refs/tags/v')
-        uses: softprops/action-gh-release@v2
-        with:
-          files: dist/*.apk
-          generate_release_notes: true
