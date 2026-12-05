@@ -18,6 +18,12 @@ const eslintConfig = [
       "out/**",
       "build/**",
       "next-env.d.ts",
+      "src/prisma/contract.d.ts",
+      "public/sw.js",
+      "android/**",
+      "migrations/**",
+      ".claude/**",
+      ".cursor/**",
     ],
   },
 ];

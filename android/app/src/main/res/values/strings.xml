@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">Imanuel Canteen</string>
+    <string name="title_activity_main">Imanuel Canteen</string>
+    <string name="package_name">in.edu.ctkec.imanuelcanteen</string>
+    <string name="custom_url_scheme">in.edu.ctkec.imanuelcanteen</string>
+</resources>

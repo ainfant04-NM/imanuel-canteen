@@ -1,0 +1,82 @@
+// use prisma-8
+
+// Imanuel Canteen — data contract
+// Christ the King Engineering College
+
+enum Role {
+  @@type("pg/text@1")
+  STUDENT = "STUDENT"
+  ADMIN   = "ADMIN"
+}
+
+enum OrderStatus {
+  @@type("pg/text@1")
+  PLACED     = "PLACED"
+  PREPARING  = "PREPARING"
+  READY      = "READY"
+  PICKED_UP  = "PICKED_UP"
+  CANCELLED  = "CANCELLED"
+}
+
+model User {
+  id        Int      @id @default(autoincrement())
+  name      String
+  rollNo    String   @unique
+  pinHash   String
+  role      Role     @default(STUDENT)
+  orders    Order[]
+  createdAt temporal.CreatedAt
+}
+
+model Category {
+  id     Int    @id @default(autoincrement())
+  name   String @unique
+  sort   Int    @default(0)
+  dishes Dish[]
+}
+
+model Dish {
+  id          Int         @id @default(autoincrement())
+  name        String
+  description String?
+  price       Int         // paise
+  imageUrl    String?
+  isVeg       Boolean     @default(true)
+  available   Boolean     @default(true)
+  prepMinutes Int         @default(10)
+  categoryId  Int
+  category    Category    @relation(fields: [categoryId], references: [id])
+  orderItems  OrderItem[]
+
+  @@index([categoryId])
+}
+
+model Order {
+  id        Int         @id @default(autoincrement())
+  code      String      @unique
+  userId    Int
+  user      User        @relation(fields: [userId], references: [id])
+  status    OrderStatus @default(PLACED)
+  pickupAt  DateTime
+  note      String?
+  total     Int         // paise
+  items     OrderItem[]
+  createdAt temporal.CreatedAt
+  updatedAt temporal.UpdatedAt
+
+  @@index([userId])
+  @@index([status])
+}
+
+model OrderItem {
+  id      Int    @id @default(autoincrement())
+  orderId Int
+  order   Order  @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  dishId  Int
+  dish    Dish   @relation(fields: [dishId], references: [id])
+  name    String // snapshot
+  price   Int    // snapshot, paise
+  qty     Int
+
+  @@index([orderId])
+}

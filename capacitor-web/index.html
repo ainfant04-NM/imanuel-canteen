@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#17211c" />
+    <title>Imanuel Canteen</title>
+    <style>
+      :root {
+        color-scheme: dark;
+        --ink: #17211c;
+        --paper: #faf7ef;
+        --turmeric: #f0a500;
+        --soft: rgba(250, 247, 239, 0.62);
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        min-height: 100svh;
+        display: grid;
+        place-items: center;
+        padding: 28px;
+        background:
+          radial-gradient(circle at 80% 0%, rgba(240, 165, 0, 0.22), transparent 46%),
+          radial-gradient(circle at 10% 100%, rgba(30, 122, 79, 0.25), transparent 42%),
+          var(--ink);
+        color: var(--paper);
+        font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+      }
+      main {
+        max-width: 360px;
+      }
+      .mark {
+        width: 68px;
+        height: 68px;
+        border-radius: 22px;
+        background: var(--turmeric);
+        color: var(--ink);
+        display: grid;
+        place-items: center;
+        font-weight: 800;
+        font-size: 26px;
+        letter-spacing: -0.04em;
+      }
+      h1 {
+        margin: 24px 0 0;
+        font-size: 38px;
+        line-height: 1.04;
+        letter-spacing: -0.045em;
+      }
+      p {
+        margin: 14px 0 0;
+        color: var(--soft);
+        font-size: 15px;
+        line-height: 1.65;
+      }
+      code {
+        color: var(--turmeric);
+        font-family: ui-monospace, "Cascadia Code", monospace;
+        font-size: 12px;
+        overflow-wrap: anywhere;
+      }
+      .rule {
+        margin-top: 26px;
+        border-top: 1px solid rgba(250, 247, 239, 0.14);
+        padding-top: 18px;
+        font-size: 11px;
+        color: rgba(250, 247, 239, 0.4);
+        line-height: 1.7;
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <div class="mark">IC</div>
+      <h1>Imanuel<br />Canteen</h1>
+      <p>
+        This Android build hasn't been pointed at the canteen server yet. Build
+        it with <code>CAPACITOR_SERVER_URL</code> set to your deployed app URL.
+      </p>
+      <p class="rule">
+        Christ the King Engineering College<br />
+        Capacitor shell · v1.0
+      </p>
+    </main>
+  </body>
+</html>
