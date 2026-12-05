@@ -8,12 +8,13 @@ on:
         description: "Deployed app URL. Leave blank to use repository variable."
         required: false
         type: string
+
   push:
     tags:
       - "v*"
 
 permissions:
-  contents: write
+  contents: read
 
 concurrency:
   group: android-${{ github.ref }}
@@ -25,80 +26,96 @@ jobs:
     runs-on: ubuntu-latest
 
     env:
+      CAPACITOR_SERVER_URL: ${{ inputs.server_url || vars.CAPACITOR_SERVER_URL }}
       SERVER_URL: ${{ inputs.server_url || vars.CAPACITOR_SERVER_URL }}
 
     steps:
+      # 1. Checkout source code
       - name: Checkout
         uses: actions/checkout@v4
 
-      - name: Set up Node
+      # 2. Install Node.js
+      - name: Set up Node.js
         uses: actions/setup-node@v4
         with:
-          node-version: 24
+          node-version: "22"
           cache: npm
 
+      # 3. Install Java
       - name: Set up Java
         uses: actions/setup-java@v4
         with:
           distribution: temurin
           java-version: "21"
+          cache: gradle
 
+      # 4. Set up Android SDK
       - name: Set up Android SDK
         uses: android-actions/setup-android@v4
         with:
           packages: platform-tools
 
-      - name: Install Android SDK 37
+      # 5. Install Android SDK packages
+      - name: Install Android SDK packages
         run: |
-          sdkmanager --list --channel=3 | tee /tmp/sdk-packages.txt
-
-          if ! grep -qE 'platforms;android-37([[:space:]]|$)' /tmp/sdk-packages.txt; then
-            echo "::error::Android SDK Platform 37 is not available in the Google SDK repositories."
-            echo "Check the Android SDK release channel or use a published SDK platform."
-            exit 1
-          fi
-
-          sdkmanager --channel=3 --install \
-            "platforms;android-37" \
+          sdkmanager --install \
+            "platforms;android-36" \
             "build-tools;36.0.0" \
             "platform-tools"
 
+          sdkmanager --list_installed
+
+      # 6. Verify deployment URL
       - name: Check app URL
+        shell: bash
         run: |
-          if [ -z "$SERVER_URL" ]; then
-            echo "::error::Set CAPACITOR_SERVER_URL repository variable."
+          if [ -z "$CAPACITOR_SERVER_URL" ]; then
+            echo "::error::CAPACITOR_SERVER_URL is missing."
             exit 1
           fi
-          echo "Android shell will load: $SERVER_URL"
 
+          echo "App URL configured successfully."
+
+      # 7. Install npm dependencies
       - name: Install dependencies
         run: npm ci
 
+      # 8. Synchronize Capacitor Android project
       - name: Sync Capacitor project
-        run: |
-          export CAPACITOR_SERVER_URL="$SERVER_URL"
-          npx cap sync android
+        run: npx cap sync android
 
-      - name: Bump version code
-        run: |
-          sed -i "s/versionCode 1$/versionCode $GITHUB_RUN_NUMBER/" android/app/build.gradle
-          grep "versionCode" android/app/build.gradle
-
-      - name: Build APK
+      # 9. Build Android APK
+      - name: Build debug APK
         working-directory: android
         run: |
           chmod +x gradlew
-          ./gradlew assembleDebug --no-daemon --stacktrace
+          ./gradlew assembleDebug --no-daemon
 
-      - name: Name APK
+      # 10. Verify APK
+      - name: Verify APK
+        run: |
+          APK="android/app/build/outputs/apk/debug/app-debug.apk"
+
+          if [ ! -f "$APK" ]; then
+            echo "::error::APK file was not generated."
+            exit 1
+          fi
+
+          ls -lh "$APK"
+
+      # 11. Rename APK
+      - name: Prepare APK
         run: |
           mkdir -p dist
-          cp android/app/build/outputs/apk/debug/app-debug.apk \
-            "dist/imanuel-canteen-${GITHUB_REF_NAME//\//-}.apk"
 
-      - name: Upload APK artifact
+          cp android/app/build/outputs/apk/debug/app-debug.apk \
+            dist/imanuel-canteen.apk
+
+      # 12. Upload APK artifact
+      - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
           name: imanuel-canteen-apk
-          path: dist/*.apk
+          path: dist/imanuel-canteen.apk
           if-no-files-found: error
+          retention-days: 7
