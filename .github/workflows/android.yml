@@ -1,3 +1,4 @@
+
 name: Android APK
 
 on:
@@ -22,8 +23,10 @@ jobs:
   apk:
     name: Build debug APK
     runs-on: ubuntu-latest
+
     env:
       SERVER_URL: ${{ inputs.server_url || vars.CAPACITOR_SERVER_URL }}
+
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -41,12 +44,13 @@ jobs:
           java-version: "21"
 
       - name: Set up Android SDK
-        uses: android-actions/setup-android@v3
+        uses: android-actions/setup-android@v4
+        with:
+          packages: platform-tools
 
-      - name: Install Android 37 SDK
+      - name: Install Android SDK packages
         run: |
-          yes | sdkmanager --licenses > /dev/null
-          sdkmanager "platforms;android-37.0" "build-tools;36.0.0" "platform-tools"
+          sdkmanager "platforms;android-37" "build-tools;36.0.0" "platform-tools"
 
       - name: Check app URL
         run: |
