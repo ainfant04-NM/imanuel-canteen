@@ -241,13 +241,22 @@ export async function placeOrderAction(
     revalidatePath("/admin/orders");
 
     try {
-      await notifyNewOrder({
+      const push = await notifyNewOrder({
         id: created.order.id,
         code: created.order.code,
         total: created.order.total,
         studentName: session.name,
         rollNo: session.rollNo,
         itemCount: created.itemCount,
+      });
+      console.log("Order push:", {
+        order: created.order.code,
+        configured: push.configured,
+        created: push.created,
+        sent: push.sent,
+        failed: push.failed,
+        devices: push.devices,
+        reason: push.reason,
       });
     } catch (pushError) {
       console.error("Order saved but admin push failed", pushError);

@@ -34,6 +34,12 @@ yarn-error.log*
 .env*
 !.env.example
 
+# Android / Firebase signing + client secrets
+**/google-services.json
+*.keystore
+*.jks
+keystore.properties
+
 # vercel
 .vercel
 

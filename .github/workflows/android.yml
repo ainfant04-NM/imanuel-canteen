@@ -82,14 +82,26 @@ jobs:
       - name: Sync Capacitor project
         run: npx cap sync android
 
-      # 9. Build Android APK
+      # 9. Add the Firebase Android client config without committing it
+      - name: Add Firebase Android config
+        env:
+          GOOGLE_SERVICES_JSON: ${{ secrets.GOOGLE_SERVICES_JSON }}
+        run: |
+          if [ -n "$GOOGLE_SERVICES_JSON" ]; then
+            printf '%s' "$GOOGLE_SERVICES_JSON" > android/app/google-services.json
+            echo "Firebase Android config written."
+          else
+            echo "::warning::GOOGLE_SERVICES_JSON is not set; this APK will build without FCM."
+          fi
+
+      # 10. Build Android APK
       - name: Build debug APK
         working-directory: android
         run: |
           chmod +x gradlew
           ./gradlew assembleDebug --no-daemon
 
-      # 10. Verify APK
+      # 11. Verify APK
       - name: Verify APK
         run: |
           APK="android/app/build/outputs/apk/debug/app-debug.apk"
@@ -101,7 +113,7 @@ jobs:
 
           ls -lh "$APK"
 
-      # 11. Rename APK
+      # 12. Rename APK
       - name: Prepare APK
         run: |
           mkdir -p dist
@@ -109,7 +121,7 @@ jobs:
           cp android/app/build/outputs/apk/debug/app-debug.apk \
             dist/imanuel-canteen.apk
 
-      # 12. Upload APK artifact
+      # 13. Upload APK artifact
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
