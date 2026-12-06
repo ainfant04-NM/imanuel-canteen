@@ -19,7 +19,7 @@ export function QtyStepper({
   return (
     <div
       className={cn(
-        "flex items-center gap-1 rounded-full border border-ink/10 bg-white",
+        "flex items-center gap-1 rounded-full border border-forest/12 bg-white",
         size === "sm" ? "p-0.5" : "p-1",
       )}
     >
@@ -28,7 +28,7 @@ export function QtyStepper({
         aria-label={`Decrease ${label} quantity`}
         onClick={() => onChange(value - 1)}
         className={cn(
-          "grid place-items-center rounded-full text-ink transition-colors hover:bg-steel disabled:opacity-40",
+          "grid place-items-center rounded-full text-forest transition-colors hover:bg-mist disabled:opacity-40",
           size === "sm" ? "size-7" : "size-8",
         )}
       >
@@ -37,7 +37,7 @@ export function QtyStepper({
       <span
         aria-live="polite"
         className={cn(
-          "text-center font-display font-semibold tabular-nums",
+          "text-center font-display font-semibold tabular-nums text-forest",
           size === "sm" ? "w-5 text-sm" : "w-6",
         )}
       >
@@ -49,7 +49,7 @@ export function QtyStepper({
         onClick={() => onChange(value + 1)}
         disabled={value >= max}
         className={cn(
-          "grid place-items-center rounded-full bg-turmeric text-ink transition-colors hover:bg-turmeric-deep disabled:opacity-40",
+          "grid place-items-center rounded-full bg-amber text-forest transition-colors hover:bg-[#edaa4b] disabled:opacity-40",
           size === "sm" ? "size-7" : "size-8",
         )}
       >

@@ -1,6 +1,7 @@
 "use server";
 
 import { redirect } from "next/navigation";
+import { headers } from "next/headers";
 import { db } from "@/src/prisma/db";
 import {
   createSession,
@@ -8,6 +9,7 @@ import {
   hashPin,
   verifyPin,
 } from "@/lib/auth";
+import { clearRateLimit, clientKey, rateLimit } from "@/lib/rate-limit";
 
 export type AuthState = { error?: string };
 
@@ -26,6 +28,14 @@ export async function loginAction(
   const pin = String(formData.get("pin") ?? "");
   const next = safeNext(formData.get("next"));
 
+  const key = clientKey(await headers(), `login:${rollNo.toLowerCase()}`);
+  const limited = rateLimit(key, 6, 10 * 60 * 1000);
+  if (!limited.ok) {
+    return {
+      error: `Too many sign-in attempts. Try again in ${limited.retryAfterSeconds}s.`,
+    };
+  }
+
   if (!rollNo || !/^\d{4,6}$/.test(pin)) {
     return { error: "Enter your roll number and 4–6 digit PIN." };
   }
@@ -38,6 +48,8 @@ export async function loginAction(
     return { error: "That roll number and PIN don't match. Try again." };
   }
 
+  clearRateLimit(key);
+
   await createSession({
     userId: String(user.id),
     name: user.name,
@@ -45,20 +57,29 @@ export async function loginAction(
     role: user.role,
   });
 
-  redirect(next ?? (user.role === "ADMIN" ? "/admin" : "/menu"));
+  redirect(
+    next ?? (user.role === "ADMIN" ? "/admin" : "/home"),
+  );
 }
 
 export async function registerAction(
   _previous: AuthState,
   formData: FormData,
 ): Promise<AuthState> {
+  const limited = rateLimit(clientKey(await headers(), "register"), 5, 30 * 60 * 1000);
+  if (!limited.ok) {
+    return {
+      error: `Too many accounts from this network. Try again in ${limited.retryAfterSeconds}s.`,
+    };
+  }
+
   const name = String(formData.get("name") ?? "").trim();
   const rollNo = String(formData.get("rollNo") ?? "").trim().toUpperCase();
   const pin = String(formData.get("pin") ?? "");
   const confirm = String(formData.get("confirm") ?? "");
 
-  if (name.length < 2) {
-    return { error: "Tell us your name so the counter can call it out." };
+  if (name.length < 2 || name.length > 80) {
+    return { error: "Tell us your name (2–80 characters)." };
   }
   if (!/^[A-Z0-9]{4,12}$/.test(rollNo)) {
     return { error: "Roll number should be 4–12 letters or digits." };
@@ -92,7 +113,7 @@ export async function registerAction(
     role: user.role,
   });
 
-  redirect("/menu");
+  redirect("/home");
 }
 
 export async function logoutAction(): Promise<void> {

@@ -34,13 +34,14 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
 
-      # 2. Install Node.js
-      -       name: Set up Node.js
-              uses: actions/setup-node@v4
-              with:
-                node-version: "24"
-                cache: npm
-      # 3. Install Java
+      # 2. Install Node.js 24
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+          cache: npm
+
+      # 3. Install Java 21
       - name: Set up Java
         uses: actions/setup-java@v4
         with:
@@ -51,15 +52,13 @@ jobs:
       # 4. Set up Android SDK
       - name: Set up Android SDK
         uses: android-actions/setup-android@v4
-        with:
-          packages: platform-tools
 
-      # 5. Install Android SDK packages
+      # 5. Install Android SDK 37 packages
       - name: Install Android SDK packages
         run: |
-          sdkmanager --install \
-            "platforms;android-36" \
-            "build-tools;36.0.0" \
+          sdkmanager --channel=3 --install \
+            "platforms;android-37.0" \
+            "build-tools;37.0.0" \
             "platform-tools"
 
           sdkmanager --list_installed

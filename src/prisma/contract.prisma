@@ -11,58 +11,81 @@ enum Role {
 
 enum OrderStatus {
   @@type("pg/text@1")
-  PLACED     = "PLACED"
-  PREPARING  = "PREPARING"
-  READY      = "READY"
-  PICKED_UP  = "PICKED_UP"
-  CANCELLED  = "CANCELLED"
+  PENDING   = "PENDING"
+  ACCEPTED  = "ACCEPTED"
+  PREPARING = "PREPARING"
+  READY     = "READY"
+  COMPLETED = "COMPLETED"
+  REJECTED  = "REJECTED"
+  CANCELLED = "CANCELLED"
+}
+
+enum PushPlatform {
+  @@type("pg/text@1")
+  ANDROID = "ANDROID"
+  IOS     = "IOS"
+  WEB     = "WEB"
 }
 
 model User {
-  id        Int      @id @default(autoincrement())
-  name      String
-  rollNo    String   @unique
-  pinHash   String
-  role      Role     @default(STUDENT)
-  orders    Order[]
-  createdAt temporal.CreatedAt
+  id            Int            @id @default(autoincrement())
+  name          String
+  rollNo        String         @unique
+  pinHash       String
+  role          Role           @default(STUDENT)
+  orders        Order[]
+  pushTokens    PushToken[]
+  notifications Notification[]
+  createdAt     temporal.CreatedAt
 }
 
 model Category {
-  id     Int    @id @default(autoincrement())
-  name   String @unique
-  sort   Int    @default(0)
-  dishes Dish[]
+  id          Int      @id @default(autoincrement())
+  name        String   @unique
+  slug        String?
+  description String?
+  imageUrl    String?
+  sort        Int      @default(0)
+  active      Boolean  @default(true)
+  dishes      Dish[]
 }
 
 model Dish {
-  id          Int         @id @default(autoincrement())
-  name        String
-  description String?
-  price       Int         // paise
-  imageUrl    String?
-  isVeg       Boolean     @default(true)
-  available   Boolean     @default(true)
-  prepMinutes Int         @default(10)
-  categoryId  Int
-  category    Category    @relation(fields: [categoryId], references: [id])
-  orderItems  OrderItem[]
+  id            Int         @id @default(autoincrement())
+  name          String
+  description   String?
+  price         Int         // paise
+  imageUrl      String?
+  isVeg         Boolean     @default(true)
+  available     Boolean     @default(true)
+  prepMinutes   Int         @default(10)
+  isSpecial     Boolean     @default(false)
+  isPopular     Boolean     @default(false)
+  isRecommended Boolean     @default(false)
+  tags          String?
+  stock         Int?        // null = unlimited
+  categoryId    Int
+  category      Category    @relation(fields: [categoryId], references: [id])
+  orderItems    OrderItem[]
 
   @@index([categoryId])
 }
 
 model Order {
-  id        Int         @id @default(autoincrement())
-  code      String      @unique
-  userId    Int
-  user      User        @relation(fields: [userId], references: [id])
-  status    OrderStatus @default(PLACED)
-  pickupAt  DateTime
-  note      String?
-  total     Int         // paise
-  items     OrderItem[]
-  createdAt temporal.CreatedAt
-  updatedAt temporal.UpdatedAt
+  id              Int             @id @default(autoincrement())
+  code            String          @unique
+  clientRequestId String?         @unique
+  userId          Int
+  user            User            @relation(fields: [userId], references: [id])
+  status          OrderStatus     @default(PENDING)
+  pickupAt        DateTime
+  note            String?
+  total           Int             // paise
+  items           OrderItem[]
+  events          OrderEvent[]
+  notifications   Notification[]
+  createdAt       temporal.CreatedAt
+  updatedAt       temporal.UpdatedAt
 
   @@index([userId])
   @@index([status])
@@ -79,4 +102,51 @@ model OrderItem {
   qty     Int
 
   @@index([orderId])
+}
+
+model OrderEvent {
+  id         Int          @id @default(autoincrement())
+  orderId    Int
+  order      Order        @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  fromStatus OrderStatus?
+  toStatus   OrderStatus
+  note       String?
+  createdAt  temporal.CreatedAt
+
+  @@index([orderId])
+}
+
+model PushToken {
+  id         Int          @id @default(autoincrement())
+  userId     Int
+  user       User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+  token      String       @unique
+  platform   PushPlatform @default(ANDROID)
+  createdAt  temporal.CreatedAt
+  lastSeenAt temporal.UpdatedAt
+
+  @@index([userId])
+}
+
+model Notification {
+  id        Int       @id @default(autoincrement())
+  userId    Int
+  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  orderId   Int?
+  order     Order?    @relation(fields: [orderId], references: [id], onDelete: SetNull)
+  dedupeKey String    @unique
+  title     String
+  body      String
+  url       String?
+  readAt    DateTime?
+  createdAt temporal.CreatedAt
+
+  @@index([userId])
+  @@index([readAt])
+}
+
+model Setting {
+  key       String @id
+  value     String
+  updatedAt temporal.UpdatedAt
 }

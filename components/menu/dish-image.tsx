@@ -2,6 +2,7 @@
 
 import Image from "next/image";
 import { useState } from "react";
+import { UtensilsCrossed } from "lucide-react";
 
 export function DishImage({
   src,
@@ -20,9 +21,9 @@ export function DishImage({
     return (
       <span
         aria-hidden
-        className="grid size-full place-items-center bg-[radial-gradient(circle_at_30%_20%,#f3eee1,#edf0ec)] text-2xl"
+        className="grid size-full place-items-center bg-[radial-gradient(circle_at_30%_20%,#ddeadf,#f7f8f3)] text-forest/40"
       >
-        🍛
+        <UtensilsCrossed className="size-7" strokeWidth={1.6} />
       </span>
     );
   }
@@ -34,7 +35,7 @@ export function DishImage({
       fill
       sizes={sizes}
       priority={priority}
-      className="object-cover"
+      className="object-cover transition-transform duration-500 group-hover:scale-[1.03]"
       onError={() => setFailed(true)}
     />
   );

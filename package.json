@@ -20,17 +20,22 @@
   },
   "dependencies": {
     "@capacitor/android": "^9.1.0",
+    "@capacitor/app": "^9.0.2",
     "@capacitor/cli": "^9.1.0",
     "@capacitor/core": "^9.1.0",
+    "@capacitor/push-notifications": "^9.0.2",
+    "@capacitor/status-bar": "^9.0.2",
     "@prisma/orm-family-sql": "^8.0.0-rc.28",
     "@prisma/orm-framework": "^8.0.0-rc.28",
     "@prisma/orm-postgres": "^8.0.0-rc.28",
     "@prisma/orm-target-postgres": "^8.0.0-rc.28",
     "@prisma/orm-toolchain": "^8.0.0-rc.28",
     "@types/pg": "^8.23.1",
+    "@vercel/blob": "^2.9.0",
     "bcryptjs": "^3.0.3",
     "clsx": "^2.1.1",
     "dotenv": "^18.0.10",
+    "firebase-admin": "^14.5.1",
     "jose": "^6.3.0",
     "lucide-react": "^1.88.0",
     "next": "15.5.29",
@@ -39,7 +44,8 @@
     "react-dom": "19.1.0",
     "server-only": "^0.0.1",
     "tailwind-merge": "^3.7.3",
-    "temporal-polyfill": "^1.0.9"
+    "temporal-polyfill": "^1.0.9",
+    "zod": "^4.6.7"
   },
   "devDependencies": {
     "@eslint/eslintrc": "^3",

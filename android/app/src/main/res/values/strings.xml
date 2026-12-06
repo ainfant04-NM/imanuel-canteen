@@ -4,4 +4,7 @@
     <string name="title_activity_main">Imanuel Canteen</string>
     <string name="package_name">in.edu.ctkec.imanuelcanteen</string>
     <string name="custom_url_scheme">in.edu.ctkec.imanuelcanteen</string>
+    <string name="default_notification_channel_id">orders</string>
+    <string name="default_notification_channel_name">Canteen Orders</string>
+    <string name="default_notification_channel_description">New student orders and live kitchen updates.</string>
 </resources>
