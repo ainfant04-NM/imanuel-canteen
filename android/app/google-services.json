@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "495094607250",
+    "project_id": "imanuel-catering",
+    "storage_bucket": "imanuel-catering.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:495094607250:android:a4130002ffc5d288aa654b",
+        "android_client_info": {
+          "package_name": "in.edu.ctkec.imanuelcanteen"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyAOgjTahSYzX2_RqbdJm8lBOUgxzCt4g9w"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
