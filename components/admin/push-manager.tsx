@@ -66,7 +66,14 @@ export function PushManager() {
         const registrationError = await PushNotifications.addListener(
           "registrationError",
           (error) => {
-            console.warn("Push registration error", error.error);
+            const detail = String(error.error ?? "").trim();
+            console.warn("Push registration error", detail);
+            toast(
+              detail
+                ? `Push registration failed: ${detail.slice(0, 120)}`
+                : "Push registration failed. Check the Firebase setup.",
+              "error",
+            );
           },
         );
 

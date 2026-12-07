@@ -87,12 +87,12 @@ jobs:
         env:
           GOOGLE_SERVICES_JSON: ${{ secrets.GOOGLE_SERVICES_JSON }}
         run: |
-          if [ -n "$GOOGLE_SERVICES_JSON" ]; then
-            printf '%s' "$GOOGLE_SERVICES_JSON" > android/app/google-services.json
-            echo "Firebase Android config written."
-          else
-            echo "::warning::GOOGLE_SERVICES_JSON is not set; this APK will build without FCM."
+          if [ -z "$GOOGLE_SERVICES_JSON" ]; then
+            echo "::error::GOOGLE_SERVICES_JSON is not set. Add it as a repository secret; an APK without it crashes on admin login."
+            exit 1
           fi
+          printf '%s' "$GOOGLE_SERVICES_JSON" > android/app/google-services.json
+          echo "Firebase Android config written."
 
       # 10. Build Android APK
       - name: Build debug APK

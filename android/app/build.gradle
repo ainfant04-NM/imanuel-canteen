@@ -43,11 +43,10 @@ dependencies {
 
 apply from: 'capacitor.build.gradle'
 
-try {
-    def servicesJSON = file('google-services.json')
-    if (servicesJSON.text) {
-        apply plugin: 'com.google.gms.google-services'
-    }
-} catch(Exception e) {
-    logger.info("google-services.json not found, google-services plugin not applied. Push Notifications won't work")
+def servicesJSON = file('google-services.json')
+if (!servicesJSON.exists()) {
+    throw new GradleException(
+        "google-services.json is missing. Add it to android/app/ before building; without it the app crashes when an admin signs in."
+    )
 }
+apply plugin: 'com.google.gms.google-services'

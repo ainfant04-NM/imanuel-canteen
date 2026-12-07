@@ -47,9 +47,21 @@ export async function registerDeviceForPush(): Promise<DevicePushResult> {
     };
   } catch (error) {
     console.error("Push registration failed", error);
+    const detail = error instanceof Error ? error.message : String(error ?? "");
+
+    if (/not implemented/i.test(detail)) {
+      return {
+        ok: false,
+        reason:
+          "This installed APK does not include the push plugin. Install the latest Android build.",
+      };
+    }
+
     return {
       ok: false,
-      reason: "Could not register this device. Check the Firebase setup.",
+      reason: detail
+        ? `Could not register this device: ${detail}`
+        : "Could not register this device. Check the Firebase setup.",
     };
   }
 }
